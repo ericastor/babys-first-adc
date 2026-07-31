@@ -205,12 +205,43 @@ value="
 .ic v(A_out)=3.3 v(B_out)=0 v(A_out_parax)=3.3 v(B_out_parax)=0
 .control
   set temp = 27
-  tran 0.01n 60n
-  remzerovec
-  write testbench.raw
+  set noinit
 
-  meas tran t_f TRIG clk val=0.8 rise=1 TARG B_out val=3.0 rise=1
-  meas tran t_f TRIG clk val=0.8 rise=1 TARG B_out_parax val=3.0 rise=1
+  let mc_runs = 100
+  let run = 1
+
+  echo \\"Run,V_offset\\" > mc_offset_results.csv
+
+while run <= mc_runs
+  reset
+
+  let v_high = 30m
+  let v_low = -30m
+  let tolerance = 50u
+
+  while (v_high - v_low) > tolerance
+    let v_mid = (v_high + v_low) / 2
+    let half_delta = v_mid / 2
+
+    alter V_del $&half_delta
+    alter V_del1 $&half_delta
+
+    tran 0.01n 15n
+
+    meas tran max_v MAX v(B_out_parax)
+    if max_v > 3.0
+      let v_high = v_mid
+    else
+      let v_low = v_mid
+    end
+    destroy all
+  end
+
+  echo \\"Run $&run: offset = $&v_mid V\\"
+  echo \\"$&run,$&v_mid\\" >> mc_offset_results.csv
+
+  let run = run + 1
+end
 .endc
 "}
 C {devices/lab_pin.sym} 700 720 0 0 {name=p7 sig_type=std_logic lab=GND}
@@ -283,7 +314,7 @@ only_toplevel=true
 format="tcleval( @value )"
 value="
 ** opencircuitdesign pdks install
-.lib $::SKYWATER_MODELS/sky130.lib.spice tt
+.lib $::SKYWATER_MODELS/sky130.lib.spice tt_mm
 .include /home/ttuser/pdk/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
 .include /home/ttuser/pdk/sky130A/libs.ref/sky130_fd_sc_hvl/spice/sky130_fd_sc_hvl.spice
 "
