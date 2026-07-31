@@ -1,14 +1,16 @@
 ** sch_path: /home/ttuser/babys-first-adc/xschem/comparator/testbench.sch
-**.subckt testbench A_out B_out
+**.subckt testbench A_out B_out A_out_parax B_out_parax
 *.opin A_out
 *.opin B_out
+*.opin A_out_parax
+*.opin B_out_parax
 VDD_src VDD VSS 3.3
 VSS_src VSS GND 0
 V_cm cm GND 1.2375
 XM1 VPWR A_out net1 GND sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=4 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
 + pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
 R1 net1 GND 1 m=1
-Vclk CLK GND pulse(0 3.3 7.5ns 0.1ns 0.1ns 0.8ns 15ns)
+Vclk CLK GND pulse(0 3.3 7.5ns 0.1ns 0.1ns 1.5ns 15ns)
 x1 VDD CLK A_out in1 B_out in2 VSS comparator
 XM2 VPWR B_out net2 GND sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=4 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
 + pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
@@ -16,12 +18,19 @@ R2 net2 GND 1 m=1
 V_del in1 cm 0.0025
 V_del1 cm in2 0.0025
 VPWR_src VPWR GND 3.3
+XM3 VPWR A_out_parax net3 GND sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=4 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+R3 net3 GND 1 m=1
+x2 in1 in2 VSS VDD B_out_parax CLK A_out_parax comparator_parax
+XM4 VPWR B_out_parax net4 GND sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=4 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+R4 net4 GND 1 m=1
 **** begin user architecture code
 
 
 
 .option savecurrents
-.ic v(A_out)=3.3 v(B_out)=0
+.ic v(A_out)=3.3 v(B_out)=0 v(A_out_parax)=3.3 v(B_out_parax)=0
 .control
   set temp = 27
   tran 0.01n 60n
@@ -29,6 +38,7 @@ VPWR_src VPWR GND 3.3
   write testbench.raw
 
   meas tran t_f TRIG clk val=0.8 rise=1 TARG B_out val=3.0 rise=1
+  meas tran t_f TRIG clk val=0.8 rise=1 TARG B_out_parax val=3.0 rise=1
 .endc
 
 
@@ -59,6 +69,10 @@ x3 X VSS VSS VDD VDD net2 sky130_fd_sc_hvl__inv_2
 x4 Y VSS VSS VDD VDD net1 sky130_fd_sc_hvl__inv_2
 .ends
 
+
+* expanding   symbol:  comparator_parax.sym # of pins=7
+** sym_path: /home/ttuser/babys-first-adc/xschem/comparator/comparator.sym
+.include /home/ttuser/babys-first-adc/mag/comparator.sim.spice
 
 * expanding   symbol:  comparator/comparator_core.sym # of pins=7
 ** sym_path: /home/ttuser/babys-first-adc/xschem/comparator/comparator_core.sym

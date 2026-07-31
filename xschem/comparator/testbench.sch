@@ -42,9 +42,49 @@ rawfile=$netlist_dir/testbench.raw
 sim_type=tran
 y2=3.31
 
-x2=1e-08
+x2=10n
 y1=-0.01
-x1=7.5e-09}
+x1=7.5n}
+B 2 920 -510 1720 -110 {flags=graph
+
+
+ypos1=0
+ypos2=2
+divy=5
+subdivy=1
+unity=1
+
+
+divx=5
+subdivx=1
+xlabmag=1.0
+ylabmag=1.0
+node="clk
+A_out_parax
+B_out_parax
+x2.x3.a
+x2.x4.a"
+color="5 4 6 8 12"
+dataset=-1
+unitx=1
+logx=0
+logy=0
+
+
+
+
+
+
+
+
+
+rawfile=$netlist_dir/testbench.raw
+sim_type=tran
+y2=3.31
+
+x2=10n
+y1=-0.01
+x1=7.5n}
 N 800 510 800 520 {
 lab=VDD}
 N 700 510 700 520 {
@@ -109,6 +149,46 @@ N 1030 510 1030 520 {
 lab=VPWR}
 N 800 580 800 590 {
 lab=VSS}
+N 1230 80 1240 80 {
+lab=VDD}
+N 1230 260 1240 260 {
+lab=VSS}
+N 1390 160 1530 160 {
+lab=A_out_parax}
+N 1080 160 1090 160 {
+lab=in1}
+N 1570 300 1570 310 {
+lab=GND}
+N 1570 190 1570 240 {
+lab=#net3}
+N 1570 110 1570 130 {
+lab=VPWR}
+N 1570 160 1610 160 {
+lab=GND}
+N 1240 230 1240 260 {
+lab=VSS}
+N 1240 80 1240 110 {
+lab=VDD}
+N 1660 360 1660 370 {
+lab=GND}
+N 1660 250 1660 300 {
+lab=#net4}
+N 1660 170 1660 190 {
+lab=VPWR}
+N 1660 220 1700 220 {
+lab=GND}
+N 1390 220 1620 220 {
+lab=B_out_parax}
+N 1390 180 1390 220 {
+lab=B_out_parax}
+N 1460 220 1460 240 {
+lab=B_out_parax}
+N 1460 140 1460 160 {
+lab=A_out_parax}
+N 1080 140 1090 140 {
+lab=CLK}
+N 1080 180 1090 180 {
+lab=in2}
 C {devices/vsource.sym} 800 550 0 0 {name=VDD_src value=3.3 savecurrent=false}
 C {devices/lab_pin.sym} 800 510 0 0 {name=p1 sig_type=std_logic lab=VDD}
 C {devices/vsource.sym} 700 550 0 0 {name=VSS_src value=0 savecurrent=false}
@@ -122,7 +202,7 @@ simulator=ngspice
 only_toplevel=false 
 value="
 .option savecurrents
-.ic v(A_out)=3.3 v(B_out)=0
+.ic v(A_out)=3.3 v(B_out)=0 v(A_out_parax)=3.3 v(B_out_parax)=0
 .control
   set temp = 27
   tran 0.01n 60n
@@ -130,6 +210,7 @@ value="
   write testbench.raw
 
   meas tran t_f TRIG clk val=0.8 rise=1 TARG B_out val=3.0 rise=1
+  meas tran t_f TRIG clk val=0.8 rise=1 TARG B_out_parax val=3.0 rise=1
 .endc
 "}
 C {devices/lab_pin.sym} 700 720 0 0 {name=p7 sig_type=std_logic lab=GND}
@@ -158,7 +239,7 @@ footprint=1206
 device=resistor
 m=1}
 C {devices/lab_pin.sym} 830 160 0 1 {name=p11 sig_type=std_logic lab=GND}
-C {devices/vsource.sym} 1030 680 0 0 {name=Vclk value="pulse(0 3.3 7.5ns 0.1ns 0.1ns 0.8ns 15ns)"}
+C {devices/vsource.sym} 1030 680 0 0 {name=Vclk value="pulse(0 3.3 7.5ns 0.1ns 0.1ns 1.5ns 15ns)"}
 C {devices/lab_pin.sym} 1030 720 0 0 {name=p12 sig_type=std_logic lab=GND}
 C {devices/lab_pin.sym} 1030 640 0 0 {name=p14 sig_type=std_logic lab=CLK}
 C {comparator/comparator.sym} 460 170 0 0 {name=x1}
@@ -214,3 +295,60 @@ C {devices/vsource.sym} 1030 550 0 0 {name=VPWR_src value=3.3 savecurrent=false}
 C {devices/gnd.sym} 1030 580 0 0 {name=l3 lab=GND}
 C {devices/lab_pin.sym} 1030 510 0 0 {name=p24 sig_type=std_logic lab=VPWR}
 C {devices/lab_pin.sym} 800 590 0 0 {name=p25 sig_type=std_logic lab=VSS}
+C {devices/lab_pin.sym} 1230 80 0 0 {name=p26 sig_type=std_logic lab=VDD}
+C {devices/lab_pin.sym} 1230 260 0 0 {name=p27 sig_type=std_logic lab=VSS}
+C {devices/opin.sym} 1460 140 3 0 {name=p28 lab=A_out_parax
+}
+C {devices/lab_pin.sym} 1080 180 0 0 {name=p29 sig_type=std_logic lab=in2}
+C {sky130_fd_pr/nfet_g5v0d10v5.sym} 1550 160 0 0 {name=M3
+L=0.5
+W=4
+nf=1
+mult=1
+ad="'int((nf+1)/2) * W/nf * 0.29'" 
+pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
+as="'int((nf+2)/2) * W/nf * 0.29'" 
+ps="'2*int((nf+2)/2) * (W/nf + 0.29)'"
+nrd="'0.29 / W'" nrs="'0.29 / W'"
+sa=0 sb=0 sd=0
+model=nfet_g5v0d10v5
+spiceprefix=X
+}
+C {devices/lab_pin.sym} 1570 110 0 1 {name=p30 sig_type=std_logic lab=VPWR}
+C {devices/lab_pin.sym} 1570 310 0 1 {name=p31 sig_type=std_logic lab=GND}
+C {devices/res.sym} 1570 270 0 0 {name=R3
+value=1
+footprint=1206
+device=resistor
+m=1}
+C {devices/lab_pin.sym} 1610 160 0 1 {name=p32 sig_type=std_logic lab=GND}
+C {comparator/comparator.sym} 1240 170 0 0 {name=x2
+schematic=comparator_parax.sim
+spice_sym_def="tcleval(.include [file normalize ../mag/comparator.sim.spice])"
+tclcommand="textwindow [file normalize ../mag/comparator.sim.spice]"
+}
+C {sky130_fd_pr/nfet_g5v0d10v5.sym} 1640 220 0 0 {name=M4
+L=0.5
+W=4
+nf=1
+mult=1
+ad="'int((nf+1)/2) * W/nf * 0.29'" 
+pd="'2*int((nf+1)/2) * (W/nf + 0.29)'"
+as="'int((nf+2)/2) * W/nf * 0.29'" 
+ps="'2*int((nf+2)/2) * (W/nf + 0.29)'"
+nrd="'0.29 / W'" nrs="'0.29 / W'"
+sa=0 sb=0 sd=0
+model=nfet_g5v0d10v5
+spiceprefix=X
+}
+C {devices/lab_pin.sym} 1660 170 0 1 {name=p33 sig_type=std_logic lab=VPWR}
+C {devices/lab_pin.sym} 1660 370 0 1 {name=p34 sig_type=std_logic lab=GND}
+C {devices/res.sym} 1660 330 0 0 {name=R4
+value=1
+footprint=1206
+device=resistor
+m=1}
+C {devices/lab_pin.sym} 1700 220 0 1 {name=p35 sig_type=std_logic lab=GND}
+C {devices/opin.sym} 1460 240 1 0 {name=p36 lab=B_out_parax}
+C {devices/lab_pin.sym} 1080 140 0 0 {name=p37 sig_type=std_logic lab=CLK}
+C {devices/lab_pin.sym} 1080 160 0 0 {name=p38 sig_type=std_logic lab=in1}
